@@ -10,7 +10,7 @@ The owner requested repository-side finalization without Codex. Windows x64 is p
 | Version and platform | Release candidate, Windows-first |
 | README, architecture, guide, security, contribution, changelog, portfolio | Prepared in repository |
 | Provenance | Existing historical records retained; no new independent source-rights determination |
-| License | Pending owner's explicit selection and rights decision |
+| License | MIT approved 2026-12-02 for independently authored materials; third-party rights remain separate |
 | Windows CI / packaged candidate | Workflow prepared; execution and artifact verification pending |
 | Windows link/placeholder tests | Outstanding, subject to actual runner capabilities |
 | Linux runtime | Experimental, current verification pending; not a Windows-only release blocker |
@@ -18,3 +18,6 @@ The owner requested repository-side finalization without Codex. Windows x64 is p
 | Local workstation files and backup | Not accessible during this repository-side task |
 
 The GitHub connector supports repository source changes but exposes no release-creation or release-asset upload action. Do not claim stable v1.0.0 publication or completed runtime validation based on documentation changes alone. See [current release gate](release-readiness.md).
+
+
+License follow-up: the owner selected MIT on 2026-12-02. The private source tree now contains LICENSE and LICENSE-SCOPE.md. This change does not verify CI or create a stable release.

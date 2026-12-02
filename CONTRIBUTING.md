@@ -1,6 +1,6 @@
 # Contributing
 
-This repository is private and has no approved application license yet. Obtain the owner's permission before distributing or contributing third-party material.
+This repository is private. MIT licensing applies to independently authored materials within the scope in LICENSE-SCOPE.md. Obtain the applicable permissions before distributing or contributing third-party material.
 
 Use independent C++17 implementations and the existing CMake/CTest structure. Never add original university archives, TestDisk/PhotoRec source, credentials, personal files or generated disk images. Use deterministic synthetic fixtures exclusively. Keep changes focused; preserve input read-only access and no-replace output publication. Add regression cases for defects, run affected CTest suites, and document genuine results and skips.
 

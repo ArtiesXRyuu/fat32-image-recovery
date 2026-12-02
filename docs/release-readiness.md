@@ -8,10 +8,10 @@ Target: stable v1.0.0 on Windows x64. Candidate source version: 1.0.0-rc.1. The 
 | Historical Windows Debug/Release/ASan | 44 PASS, 3 NOT RUN each; not fresh candidate results |
 | Candidate Windows CI and packaged executable | Pending actual execution |
 | Native Windows symlink/junction/hard-link and cloud-only placeholders | Open; alternative tests are not live verification |
-| Source rights and application license | Explicit decision pending |
+| Application license | MIT approved 2026-12-02; third-party distribution rights remain separate |
 | Stable tag and GitHub Release | Not created |
 | Current Linux native runtime | Experimental, not a Windows-only release blocker |
 
 Before promoting the candidate, verify actual Windows CI outcomes, the exact tested source revision, runtime dependencies, candidate archive checksums and extracted executable behavior. Review unexecuted native scenarios; restrict support to resident regular files and trusted local destinations and retain unresolved high-severity defects as blockers. Do not treat skipped cases as passing. The independently verified older Parts 02–05 Linux baseline does not validate the current code. Part 01 backup status remains USER CONFIRMED — NOT INDEPENDENTLY VERIFIED.
 
-No release or license is implied by candidate source publication. See [SECURITY.md](../SECURITY.md) and [Part 10 report](part-10-report.md).
+MIT is approved for independently authored materials. No stable release is implied by candidate source publication. See [SECURITY.md](../SECURITY.md) and [Part 10 report](part-10-report.md).
