@@ -1,0 +1,13 @@
+# SHA-256 integrity engine
+
+The independent `fat32_recovery_integrity` target implements the FIPS 180-4 SHA-256 compression, padding and serialization rules. It uses unsigned 32-bit words, 64 rounds, a fixed 64-byte block, explicit big-endian words and a 64-bit bit length. This is a specification-based implementation. It has no official FIPS or CAVP certification.
+
+A new context accepts updates, including an empty update. A nonzero update requires a valid buffer and a cumulative message of at most 2^61−1 bytes. An illegal update returns false and preserves the previous context. Finalization seals the context and returns the same digest on subsequent calls. Updates after sealing return false. Digest serialization is lowercase ASCII hex. Expected digests must be exactly 64 ASCII hexadecimal characters. Uppercase and lowercase are equivalent.
+
+The streaming reader uses 128 KiB buffers, applies an explicit 8 GiB operation limit and verifies native identity, size and change timestamps. The checked byte range uses an offset and length. A zero-length range through EOF is valid. Complete file hashing includes trailing bytes after any FAT32 volume. `FAT32_VOLUME` hashing covers byte zero through the validated volume boundary. A failed or incomplete hash carries no digest. Input stability checks can miss same-size changes, restored timestamps and races beyond the final check.
+
+The states are NOT_COMPUTED, COMPUTED, MATCH, MISMATCH, INVALID_EXPECTED_DIGEST, INCOMPLETE and ERROR. COMPUTED establishes a digest over the stated scope. MATCH compares it with a supplied reference for that scope. The origin and trustworthiness of a supplied digest are properties of the caller's evidence.
+
+The output writer hashes only accepted write bytes. Each partial-write retry starts at the exact next byte. It flushes the staged file, rereads the same handle, hashes the reread, and requires a match before publication. The separate readback can observe operating-system caches. It is not a reopen of the published path or a proof of physical durability. A staging match compares the accepted write stream with the staged object. It supplies no independent original-content reference. [Report schema](report-schema.md)
+
+The known-answer tests use empty input, ASCII `abc` and one million ASCII `a` bytes, with separate checks of padding boundaries, binary input, chunk splits and invalid context transitions. The integration harness uses Python hashlib to compare independent bytes and hashes. [NIST FIPS 180-4](https://csrc.nist.gov/pubs/fips/180-4/upd1/final) · [NIST secure hashing validation resources](https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/secure-hashing)

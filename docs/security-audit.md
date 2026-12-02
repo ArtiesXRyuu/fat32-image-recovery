@@ -1,0 +1,39 @@
+# Part 09 security audit
+
+The review covered the production translation units, public headers, platform branches, and executable test and fixture code in the SHA-256 baseline. Scope includes bounds, integer and pointer semantics, lifetimes, resource ceilings, malformed input, publication races, and the meaning of integrity results. Runtime evidence and native platform exceptions are in the [Part 09 report](part-09-report.md).
+
+| Area | Review and verification |
+| --- | --- |
+| A. CLI | Exact arity, duplicate and incomplete option rejection, checked decimal parsing and paired range options. CLI fuzz uses argument shapes that terminate before opening any path. |
+| B. Arithmetic and endian utilities | Unsigned arithmetic checked before addition, multiplication, narrowing and range comparison. Endian reads validate available bytes before shifts widened to the destination type. |
+| C. Windows ImageReader | Device and stream path rejection, component-relative Win32/NT handle opening, volume root and reparse checks, no-recall access, stable handle, byte count and read-only open. Reader tests cover ordinary files, sparse offsets and lexical rejection. Live links and cloud placeholders are exceptions. |
+| D. Linux ImageReader | Walk directory descriptors with no-follow flags, require regular-file identity, reject procfs/sysfs source content, verify procfs before reopening the pinned file read-only, checked off_t conversion and EINTR/short-read handling. Linux runtime is outstanding. |
+| E. FAT32 boot and geometry | Fixed 512-byte boot input, signature, BPB variants, cluster threshold, FAT capacity and volume and root bounds. The campaign exercises the production BPB and geometry functions. |
+| F. FAT entries and chains | Mask reserved high bits, classify free/bad/reserved/next/EOC values, distinguish selected FAT from mirror conflict, stop on cycles and report the 65,536-step limit distinctly. |
+| G. Directory entries | Check slot length, attributes, entry end markers, cluster and size consistency, and FAT date/time bounds. Attribute zero follows the ordinary file path. |
+| H. SFN/LFN and Unicode | Bound LFN ordinal and slot count, checksum the SFN binding, validate UTF-16 pairs, discard malformed long names and escape unsafe display data. Negative and accepted slots are exercised. |
+| I. Deleted candidates | IDs bind image coordinates, parent and raw slot data. The planner rereads the selected slot and rejects missing or duplicate IDs. A stale ID is covered. A duplicated physical slot is prevented by traversal and the planner guard remains defensive. |
+| J. Contiguous recovery | Limit clusters and request size, derive checked extents, hash accepted writes once, reread stage and revalidate input before publication. Short reads and inconsistent write counts are covered through the transaction seam. |
+| K. Active allocation conflicts | Walk active directory and file allocation within a bounded budget. Reject active and deleted overlap, cross-links, mirror conflict, malformed allocation and incomplete inspection. |
+| L. Windows transaction | Same-directory exclusive random stage, directory handle identity, no-replace rename, flush and handle-based cleanup. Existing destinations and concurrent publication exercised. Native link setup exceptions remain documented. |
+| M. Linux transaction | Verified procfs, unnamed linkable same-filesystem inode, descriptor-only readback, link count and identity checks, no-replace linkat and directory fsync. O_EXCL would prevent later linking. Current code uses the procfs descriptor route and does not grant AT_EMPTY_PATH capabilities. No unsafe fallback if O_TMPFILE is unavailable. |
+| N. JPEG validator | Bounded markers, segment sizes and table indices, scan component and entropy framing, restart and stuffing checks. Structure is distinct from image decoding. |
+| O. PNG validator and CRC | Bounds before chunk reads, fixed storage, IHDR and PLTE semantics, consecutive IDAT, CRC over type and data, IEND and unknown critical chunks. CRC and structure do not attest to decoded pixels. |
+| P. Signature scanner | A rolling window crosses 64 KiB blocks. Bounds for 256 MiB of scanning, 16 MiB per candidate, 1,024 signatures and total validation/export work. Earlier accepted extent prevents nested publication. Incomplete scans stop before export. |
+| Q. SHA-256 | Unsigned 32-bit arithmetic and constant shift widths, bounded update length, padding, repeat finalization and invalid updates without changing an initialized context. Known answers and independent hashlib comparisons. |
+| R. Integrity verification | Checked ranges, independent size and timestamps, complete stream coverage, explicit MATCH/MISMATCH and exit 4; missing digest on incomplete I/O. Snapshots detect observable changes only. |
+| S. JSON serializer | Constrained unique keys, owned strings, valid UTF-8 or replacement, controls escaped, exact decimal strings and bounded depth/node/output sizes. Strict independent parser and seed fuzz. |
+| T. Text reporting | Shared string escaping covers quotes, C0/C1 controls and bidi controls. Text output does not inherit image-controlled layout. CLI and report cross-checks exercise expected semantic fields. |
+| U. Secure report export | Existing shared secure transaction, complete report requirement, digest readback and no replacement. Aliases and bad metadata cannot redirect supported publication. |
+| V. Build/test/fixtures | Out-of-source C++17 targets, warnings enabled, bounded fixture generation in temporary build directories, separate sanitizers and benchmark. Historical source excluded from compilation. |
+
+## Findings
+
+| ID | Severity | Classification and location | Root cause, impact, and correction | Verification |
+| --- | --- | --- | --- | --- |
+| QA-F01 | Low | CWE-191, src/carving/cursor.cpp, Cursor constructor and read | The internal cursor subtracted an inverted end from start. Validated production callers supplied ordered bounds. The cursor now rejects the invalid range before arithmetic, latches the failure and performs no backing read or budget deduction. | JPEG/PNG campaign asserts the minimized 12-to-3 range, failure state, unchanged budget and position. |
+| QA-F02 | Medium | CWE-400, src/integrity/integrity.cpp hash, src/recovery/recovery.cpp transfer, src/carving/scanner.cpp scan | MSVC C6262 identified 131,588, 131,336 and 70,220 byte stack frames. Small stack configurations could exhaust the stack. Fixed size owned buffers move to bounded dynamic allocation. Transfer uses its existing cleanup path on failure, and a zero-byte export needs no transfer buffer. | Final MSVC analysis removes all three warnings. Existing I/O, hash, carving and transaction tests cover buffer use and zero and partial transfers. Forced allocator exhaustion was not injected. |
+| QA-F03 | Informational | MSVC C26829, src/cli/report_commands.cpp run_verify | Existing parity check implied both optional values are set before dereference. Use a direct guard for both operands to make the precondition explicit. | Verify range and mismatched option tests, plus final analysis. |
+| QA-F04 | Informational | MSVC C28020, src/carving/crc.cpp constexpr table | The analyzer flags an array subscript in the constexpr loop. The condition restricts every access to 0 through 255. Index and value types are explicit. C28020 can still appear and stays visible. | CRC known-answer and independent PNG CRC acceptance/rejection, guarded source loop review. |
+
+Native Windows symlink, junction, hard-link and cloud-only cases remain incomplete. Linux secure publication remains unverified in this workspace. Same-identity, same-size changes with indistinguishable timestamps and deliberate local administrative interference are outside the snapshot guarantee. No certification follows from this audit. [Threat model](threat-model.md) · [Static analysis](static-analysis.md)

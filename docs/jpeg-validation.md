@@ -1,0 +1,7 @@
+# JPEG structural validation
+
+The validator recognizes baseline sequential Huffman SOF0 with 8-bit samples, one to four components, explicit nonzero dimensions and supported sampling factors. It validates DQT and DHT definitions, component selectors and non-oversubscribed Huffman lengths. It requires SOS parameters for baseline sequential coding and checks that each component is covered once. Both a single interleaved scan and multiple baseline component scans are supported. Progressive SOF2, arithmetic coding, hierarchical coding and DNL-dependent dimensions are outside the supported subset.
+
+After SOI, APP and COM payloads are consumed according to their big-endian two-byte segment lengths, which include the length field and exclude the marker. Marker-like payload bytes cannot terminate a length-delimited segment. SOS switches to entropy framing. FF 00 represents a data byte, and FF D0 through FF D7 must follow the restart order if DRI is nonzero. Other markers end the current scan. A supported EOI after complete component coverage establishes the exclusive end. Missing bytes, invalid transitions and unsupported coding processes have distinct statuses.
+
+Structural validation does not count MCUs, decode coefficients, enforce restart intervals in MCU units, decode pixels or prove renderability. Independently generated constant-color JPEG fixtures were decoded by Windows System.Drawing as a fixture check. That decoder is outside the application and test dependency chain. [ITU-T T.81 Annex B](https://www.w3.org/Graphics/JPEG/itu-t81.pdf)

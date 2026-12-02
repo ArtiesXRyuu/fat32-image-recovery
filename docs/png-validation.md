@@ -1,0 +1,7 @@
+# PNG structural validation
+
+The validator checks the eight-byte signature, big-endian chunk lengths, chunk type lettering and reserved bit, type and data CRC, and mandatory chunk order. IHDR must be the first chunk, exactly 13 bytes, and use allowed dimensions, bit depth, color type, compression, filter and interlace values. PLTE has bounded, valid entries and is required for indexed color and prohibited for grayscale. IDAT chunks must be consecutive and carry a nonempty aggregate payload. A zero-length IEND with a matching CRC establishes the exclusive end. Critical chunks the decoder does not recognize produce UNSUPPORTED. Ancillary chunks are validated for framing and CRC with opaque semantics.
+
+CRC-32 uses reflected polynomial 0xEDB88320, initial and final XOR 0xFFFFFFFF, and chunk type plus data. Chunk length and the CRC field are excluded. The sample `123456789` must yield `CBF43926`. The Python fixture generator independently uses zlib for payload compression and CRC. Chunk payloads are streamed, with an 8 MiB single-chunk limit and the scanning limits in the [carving contract](carving-engine.md).
+
+CRC-32 is an accidental-error check. IDAT decompression, filter decoding, pixel validation, and semantic validation of ancillary or animation chunks are outside the application. A CRC-valid file can contain invalid compressed or pixel data. [W3C PNG Third Edition](https://www.w3.org/TR/png/)

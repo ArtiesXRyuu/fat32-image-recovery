@@ -1,0 +1,11 @@
+# Deterministic mutation tests
+
+The reusable part09_fuzz executable links the production parsers, CLI, validators and serializers. Each of ten targets starts with an unchanged seed and processes 9,999 variants. The target seed is 0xFA320009 plus the target's index in CTest registration order. The corpus header contains small generated FAT32 boot, SFN, LFN, JPEG and PNG fixtures. Other cases use an inline control/quote byte string. There are no legacy or user data inputs.
+
+Mutation applies one to five bounded operations per input using mt19937 and explicit integer mapping. The eight operations cover bit flips, replacement, insertion, deletion, truncation, duplication, all-zero/all-ones field changes, and random byte sequences. The entry parser accepts variable spans. FAT boot receives a fixed 512-byte span, and the LFN adapter pads a partial slot to the production 32-byte contract. JPEG and PNG use the same Cursor and validator with a synthetic backing read. The CLI target permits known help/version and malformed argument shapes that return before opening a file.
+
+The in-process cap is 2,048 input bytes and the CTest wall-clock cap is 30 seconds per target. Whole-image mutation uses 64 cases and seed 0xFA320A09, one ordinary fixture and controlled patches. A synthetic dense-signature stream checks the 1,024 limit. Subprocess commands are individually limited to 45 seconds and the suite to 180 seconds. The whole-image baseline digest is compared at completion.
+
+Run the campaign with `ctest --preset windows-release -R "^(fuzz\\.|qa\\.images$)" -V` or the corresponding Linux preset. The executable accepts a target and a zero-based iteration for replay, for example `part09_fuzz.exe jpeg 420`. Unexpected outcomes save the exact bytes and log their target and iteration. A process abort can be isolated with deterministic per-iteration replay. Regression QA-F01 uses the minimized inverted range start=12 and end=3 and confirms the cursor cannot read or charge the budget.
+
+LLVM clang-tidy is installed separately from the Clang compiler and fuzz runtime. libFuzzer was not available. This campaign is deterministic mutation and reports actual target executions and durations with [Part 09 evidence](part-09-report.md).
