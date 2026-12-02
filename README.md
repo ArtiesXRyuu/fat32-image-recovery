@@ -91,6 +91,10 @@ Read-only regular images, no device access, and output to a trusted existing dir
 
 ## Provenance and license
 
-Independently reimplemented C++17 application following an incomplete university prototype. TestDisk and PhotoRec are research references, not bundled code. Original project sources are preserved separately. License selection and distribution rights approval remain pending; private source access does not constitute an open-source license.
+Independently reimplemented C++17 application following an incomplete university prototype. TestDisk and PhotoRec are research references, not bundled code. Original project sources are preserved separately. MIT approved by the owner on 2026-12-02 for original material; third-party rights remain separate.
 
 [Source provenance](docs/source-provenance.md) · [References](docs/references.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Part 10 report](docs/part-10-report.md)
+
+## License
+
+[MIT License](LICENSE). Independently authored FAT32 application, tests and original documentation only. Historical university materials and TestDisk/PhotoRec are excluded. See [license scope](LICENSE-SCOPE.md). All third-party terms remain applicable.
