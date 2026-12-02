@@ -56,3 +56,8 @@ The carver scans the validated FAT32 data region, validates JPEG baseline framin
 ## Part 08 integrity and reporting acceptance
 
 Regular-file, selected-range and FAT32-volume hashes use explicit scopes. An expected digest comparison and a staged-output comparison have distinct references. Recovery and carving output records distinguish publication, CRC, structural and integrity states. Reports preserve numeric precision and support no-overwrite export. [Integrity contract](integrity-engine.md) · [Schema](report-schema.md)
+
+
+## Part 10 platform scope revision (2026-12-02)
+
+Windows x64 is the primary v1.0.0 platform. Linux x86-64 is experimental. The preceding dual-platform requirements are retained as historical planning evidence; Linux runtime validation is not by itself a blocker to a Windows-only stable release. The Windows runtime, security, packaging, CI and license gates in [release-readiness.md](release-readiness.md) remain applicable. No unsupported recovery features are introduced.

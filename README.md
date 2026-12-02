@@ -1,74 +1,96 @@
 # FAT32 Image Recovery
 
-FAT32 Image Recovery is a C++17 command-line application for read-only analysis of FAT32 volume images. It inspects volumes, lists active and deleted entries, exports eligible contiguous deleted data, and carves baseline JPEG and PNG structures, including from synthetic quick-format fixtures. It verifies SHA-256, emits JSON and text reports, and uses transactional output with atomic no-replace publication. The development version is 0.1.0-dev.
+A Windows-first C++17 command-line application for read-only FAT32 volume-image analysis, conservative deleted-file recovery, baseline JPEG/PNG file carving, SHA-256 integrity verification and structured JSON/text reporting.
 
-**Platform policy — WINDOWS-FIRST, CROSS-PLATFORM-READY.** Windows x64 is the primary supported platform. Linux x86-64 support is experimental. Independent Linux evidence applies to the earlier Parts 02–05 baseline. Current Linux validation remains outstanding.
+**Version target:** v1.0.0. **Current source candidate:** 1.0.0-rc.1. This is a release candidate, not a published stable release. The repository remains private. Windows x64 is the primary platform; Linux x86-64 is experimental and current runtime verification is pending.
 
-## Build and test
+## Features
 
-Build from the development directory. Windows uses the x64 Visual Studio 2026 developer prompt and CMake 4.2 or newer for its generator.
+- Checked 64-bit read-only image I/O and FAT32 boot-sector, geometry, allocation and chain analysis.
+- Recursive directory listing, SFN/LFN decoding and deleted regular-file candidate identification.
+- Conservative contiguous recovery with active/deleted extent conflict checks.
+- Bounded baseline JPEG and PNG carving, PNG CRC-32 and synthetic quick-format recovery.
+- Streaming SHA-256 for files, ranges and volumes; comparison with a caller-supplied digest.
+- Versioned JSON/text reports; staging readback and atomic no-replace output publication.
 
-```sh
+## Build and run on Windows
+
+Use the x64 Visual Studio 2026 C++ toolchain, CMake 4.2+ for its generator, and Python 3.8+ for fixture tests. From the repository root:
+
+```powershell
 cmake --preset windows-vs2026
-cmake --build --preset windows-debug
 cmake --build --preset windows-release
-ctest --preset windows-debug
-ctest --preset windows-release
+ctest --preset windows-release --output-on-failure
+& .\build\windows-vs2026\Release\fat32-recovery.exe --version
 ```
 
-Linux uses CMake 3.21 or newer, Make, and a C++17-capable GCC or Clang. Select the compiler from a clean Linux build directory using the normal CMake compiler selection. Use `linux-release` in all three commands for a Release build.
+See the [user guide](docs/user-guide.md) for Debug builds, reproducible synthetic demonstrations, commands and exit codes. Linux build instructions are in [runtime validation](docs/runtime-validation.md); they do not establish current Linux support.
 
-```sh
-cmake --preset linux-debug
-cmake --build --preset linux-debug
-ctest --preset linux-debug
-```
+## CLI
 
-Part 09 historical evidence covers 47 CTest scenarios. Windows Debug, Release and AddressSanitizer each recorded 44 PASS and three native link scenarios NOT RUN. Mutation fuzzing and static analysis are documented alongside those results. [Part 09 evidence](docs/part-09-report.md) · [Linux validation](docs/runtime-validation.md)
+The following examples assume an authorized, resident, regular FAT32 volume image starting at byte zero and existing trusted output directories. The executable is shown as `fat32-recovery` for brevity.
 
-## CLI interface
-
-Where execution is permitted, use one of the following invocations. The Windows executable is under `build/windows-vs2026/<configuration>/`, and the Linux executable is directly under the selected preset's binary directory.
-
-| Option | Expected behavior |
+| Command | Purpose |
 |---|---|
-| `--help` | Print usage to stdout and exit 0. |
-| `--version` | Print the development version to stdout and exit 0. |
-| `info <image>` | Report FAT32 volume geometry. An image open or validation error exits 1. |
-| `list <image>` | Recursively list active FAT32 files and directories. |
-| `deleted <image>` | Recursively list deleted regular file candidates and their metadata. |
+| `info sample.img` | Inspect volume geometry and warnings |
+| `list sample.img` | List active entries |
+| `deleted sample.img` | List deleted candidates |
+| `recover sample.img --id CANDIDATE_ID --output recovered/` | Export an eligible inferred contiguous extent |
+| `carve sample.img --type all --output recovered/` | Export structurally validated JPEG/PNG extents |
+| `verify recovered.bin --expected-sha256 DIGEST` | Compare with a supplied reference digest |
+| `verify recovered.bin --offset 64 --length 256` | Hash a selected file range |
+| `report sample.img --format json --hash-volume` | Analyze metadata and hash the validated volume |
+| `report sample.img --format json --output reports/` | Save a report without replacing an existing file |
 
-Invalid usage reports a diagnostic on stderr and exits 2. The directory commands exit 0 for a complete scan, 1 for image open, validation, chain or read errors, and 3 for a resource-limited scan. [Directory behavior and limits](docs/directory-analysis.md) · [Roadmap](ROADMAP.md)
+Use `--type jpeg` or `--type png` for a single carving format. Use `--hash-image` for the entire image including trailing bytes. Recovery and carving support `--format json|text`. Exit codes: 0 completed, 1 operation error, 2 invalid usage, 3 incomplete/resource-limited result, 4 digest mismatch. See [reporting](docs/reporting.md) for details.
 
-The application uses independently implemented source. Historical project material is kept in a separate local archive. [Source provenance](docs/source-provenance.md)
+## Architecture
 
-Use synthetic regular FAT32 images starting at byte zero. Physical disks, live partitions, user data, NTFS, exFAT, FAT12, FAT16, partition-table discovery, GUI, progressive JPEG and fragmented-file reconstruction are outside scope. Synthetic recovery counts describe the fixtures only. [Requirements](docs/requirements.md) · [Architecture](docs/architecture-plan.md) · [Test plan](docs/test-plan.md)
+```mermaid
+flowchart TD
+    CLI[CLI dispatcher] --> IO[Read-only ImageReader]
+    IO --> FAT[FAT32 volume and FAT parser]
+    FAT --> DIR[Directory and candidate analysis]
+    DIR --> REC[Contiguous recovery]
+    FAT --> CAR[JPEG and PNG carving]
+    IO --> HASH[SHA-256 integrity]
+    REC --> TX[Secure output transaction]
+    CAR --> TX
+    HASH --> REP[JSON and text reporting]
+    DIR --> REP
+    REC --> REP
+    CAR --> REP
+    REP --> TX
+    TX --> NATIVE[Windows or experimental Linux adapter]
+```
 
-## Part 03 reader library
+[Architecture](docs/architecture.md) · [Recovery](docs/recovery-engine.md) · [Carving](docs/carving-engine.md) · [Integrity](docs/integrity-engine.md) · [Report schema](docs/report-schema.md)
 
-The reusable `fat32_recovery_io` target provides read-only regular-file access, checked 64-bit reads and byte-decoding utilities. [Reader API and security boundaries](docs/image-reader.md) · [Historical Part 03 evidence](docs/part-03-report.md)
+## Quality and performance
 
-## Part 04 FAT32 inspection
+Historical Windows Part 09 evidence, associated with the source baseline published as commit `b1ad478aa59eb8da9079b4d815d7fddd6d3cde00`:
 
-Part 04 added `fat32-recovery info sample.img` for a read-only byte-zero FAT32 volume image. It reports BPB and volume geometry, FAT selection, root cluster, FSInfo, backup boot status and validation warnings. [Core API](docs/fat32-core.md) · [Part 04 evidence and follow-up](docs/part-04-report.md)
+| Measure | Recorded result |
+|---|---|
+| Debug, Release and ASan | Each: 44 PASS, 0 FAIL, 3 NOT RUN (47 registered) |
+| Line / function coverage | 90.7% / 99.4%; branch coverage not measured |
+| Fixed-seed mutation | 100,000 small cases and 64 full-image cases per configuration |
+| Eligible contiguous deleted files | 6/6 exact bytes and SHA-256 |
+| Synthetic quick-format JPEG/PNG | 8/8 exact bytes and SHA-256 |
+| 256 MiB data-region signature scan | Median 478.94 ms; 534.51 MiB/s |
+| Full-image SHA-256 | Median 1133.47 ms; 229.40 MiB/s |
+| 1 MiB CLI recovery | Median 45.59 ms |
 
-## Part 05.1 Windows runtime verification
+These are controlled synthetic/sparse-file measurements, not general recovery rates or physical disk performance. They are not new measurements of the release candidate. See [Part 09 report](docs/part-09-report.md), [coverage](docs/code-coverage.md), [fuzzing](docs/fuzzing.md), [benchmarks](docs/benchmark-results.md) and [accuracy](docs/recovery-accuracy.md).
 
-The Windows runtime tests exercised the CLI, reader, FAT32 parser and directory engine in Debug and Release. The native reader now opens supported resident regular files in the OneDrive workspace, including Unicode paths. Live Windows link rejection and the mandatory Linux checkpoint remain open. [Part 05.1 evidence](docs/part-05.1-report.md) · [Linux checkpoint](docs/runtime-validation.md)
+## Security and limitations
 
-## Part 06 contiguous recovery
+Read-only regular images, no device access, and output to a trusted existing directory. Source and destination must remain stable. Existing output names are not replaced. Staging SHA-256 equality verifies the accepted export stream, not the original historical file. JPEG/PNG structural validation is not full pixel decoding. No guarantees for fragmented, overwritten or discarded data. No partition discovery, disk repair/formatting, in-place recovery, NTFS/exFAT, FAT12/16, progressive JPEG, raw-image carving or GUI. Native Windows link/placeholder exceptions and Linux validation remain open.
 
-Use `fat32-recovery recover sample.img --id <candidate-id> --output recovered/` with the ID emitted by `deleted` and an existing trusted directory. The engine verifies the current directory slot, scans active ownership and checks every required FAT cluster before exporting the recorded byte count. It publishes through an exclusive no-clobber transaction. [Recovery engine](docs/recovery-engine.md) · [Output security](docs/output-security.md) · [Part 06 evidence](docs/part-06-report.md)
+[Security policy](SECURITY.md) · [Threat model](docs/threat-model.md) · [Output security](docs/output-security.md) · [Release gate](docs/release-readiness.md)
 
-## Part 07 JPEG and PNG carving
+## Provenance and license
 
-Use `fat32-recovery carve sample.img --type all --output recovered/` to carve supported contiguous JPEG and PNG byte ranges from a validated FAT32 image. `--type jpeg` and `--type png` select one format. Use an existing output directory. The command reports byte offsets, structural status and actual published output. [Carving contract](docs/carving-engine.md) · [Part 07 evidence](docs/part-07-report.md)
+Independently reimplemented C++17 application following an incomplete university prototype. TestDisk and PhotoRec are research references, not bundled code. Original project sources are preserved separately. License selection and distribution rights approval remain pending; private source access does not constitute an open-source license.
 
-## Part 08 SHA-256 and structured reports
-
-`fat32-recovery verify recovered.bin --expected-sha256 <digest>` compares a regular file with a caller-supplied reference. `fat32-recovery report sample.img --format json` is read-only metadata analysis. `--hash-image` and `--hash-volume` request explicit hashing. `--output reports/` saves a report through the verified no-overwrite transaction. [Reporting usage](docs/reporting.md) · [Part 08 evidence](docs/part-08-report.md)
-
-
-## Part 09 quality assurance
-
-Use the [Part 09 report](docs/part-09-report.md) to interpret test counts, sanitizer and static analyzer results, fuzzing, and measured performance. The [portable Linux procedure](docs/runtime-validation.md#part-09-current-platform-gate) applies to the exact current source manifest. See the [release gate](docs/release-readiness.md) for open native checks and licensing decisions.
+[Source provenance](docs/source-provenance.md) · [References](docs/references.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Part 10 report](docs/part-10-report.md)

@@ -1,10 +1,17 @@
-# Part 09 release gate
+# Windows-first release gate
 
-The Windows and Part 10 status is recorded with the [acceptance evidence](part-09-report.md). Final cross-platform release requires the exact current portable package to be tested on a supported Linux filesystem under an ordinary unprivileged account. No Part 05.2 result extends to Parts 06–09.
+Target: stable v1.0.0 on Windows x64. Candidate source version: 1.0.0-rc.1. The prior Part 09 cross-platform gate remains historical evidence in [Part 09 report](part-09-report.md).
 
-- Linux Debug and Release CTest, reader and live symlink/hard-link behavior, native O_TMPFILE/linkat publication, ASan, UBSan, leak checks, fuzzing, coverage and benchmarks remain NOT RUN in the Windows workspace. WSL reported unavailable with exit 1.
-- Windows live symbolic links, junction, hard-link and cloud-only placeholder cases remain exceptions. Lexical and transaction-double outcomes remain separately identified.
-- The Part 01 backup status remains USER CONFIRMED — NOT INDEPENDENTLY VERIFIED. Application license and release distribution rights require a decision.
-- Obtain manifest-bound Linux logs, inspect native no-overwrite and failure behavior, and evaluate these gates in Part 10 only when authorized.
+| Gate | Status at preparation |
+|---|---|
+| Part 09 private source publication | Verified at b1ad478aa59eb8da9079b4d815d7fddd6d3cde00 |
+| Historical Windows Debug/Release/ASan | 44 PASS, 3 NOT RUN each; not fresh candidate results |
+| Candidate Windows CI and packaged executable | Pending actual execution |
+| Native Windows symlink/junction/hard-link and cloud-only placeholders | Open; alternative tests are not live verification |
+| Source rights and application license | Explicit decision pending |
+| Stable tag and GitHub Release | Not created |
+| Current Linux native runtime | Experimental, not a Windows-only release blocker |
 
-No release operation is included in this QA work.
+Before promoting the candidate, verify actual Windows CI outcomes, the exact tested source revision, runtime dependencies, candidate archive checksums and extracted executable behavior. Review unexecuted native scenarios; restrict support to resident regular files and trusted local destinations and retain unresolved high-severity defects as blockers. Do not treat skipped cases as passing. The independently verified older Parts 02–05 Linux baseline does not validate the current code. Part 01 backup status remains USER CONFIRMED — NOT INDEPENDENTLY VERIFIED.
+
+No release or license is implied by candidate source publication. See [SECURITY.md](../SECURITY.md) and [Part 10 report](part-10-report.md).

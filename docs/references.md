@@ -86,3 +86,10 @@ The FAT32, JPEG, PNG, SHA-256, JSON and native I/O decisions above continue to a
 - Native analysis and the stack warning guided bounded buffers. [MSVC /analyze](https://learn.microsoft.com/en-us/cpp/build/reference/analyze-code-analysis) · [C6262](https://learn.microsoft.com/en-us/cpp/code-quality/c6262) · [Clang-Tidy](https://clang.llvm.org/extra/clang-tidy/)
 - Instrumented runtime results and distinctions from coverage-guided fuzzing. [MSVC AddressSanitizer](https://learn.microsoft.com/en-us/cpp/sanitizers/asan) · [LLVM AddressSanitizer](https://clang.llvm.org/docs/AddressSanitizer.html) · [LLVM UBSan](https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html) · [LLVM libFuzzer](https://llvm.org/docs/LibFuzzer.html)
 - Windows native coverage configuration and Linux pinned staging mechanisms. [Microsoft coverage settings](https://learn.microsoft.com/en-us/visualstudio/test/customizing-code-coverage-analysis) · [Linux open and openat](https://man7.org/linux/man-pages/man2/open.2.html) · [Linux linkat](https://man7.org/linux/man-pages/man2/link.2.html)
+
+
+## Part 10 CI preparation references
+
+- GitHub-hosted runner labels: https://docs.github.com/en/actions/reference/runners/github-hosted-runners
+- Windows Visual Studio 2026 runner software: https://github.com/actions/runner-images/blob/main/images/windows/Windows2025-VS2026-Readme.md
+- Microsoft runtime packages: https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist

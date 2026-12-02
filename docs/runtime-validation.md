@@ -59,3 +59,8 @@ Use an ordinary unprivileged account on an authorized Linux host. Work from the 
     sha256sum -c MANIFEST.sha256
 
 The clean CTest suites include the production parser campaigns, known-payload checks, hard carving cap, and native symlink, hard-link and no-replace output checks. Retain explicit skip markers. If GCC and gcov are available, run an additional Debug tree with compiler and linker flag `--coverage`, execute its CTest suite, and enumerate production results by source module. Exclude tests and standard-library headers from the production denominator. Report unavailable metrics as NOT RUN. [Part 09 Windows evidence](part-09-report.md)
+
+
+## Current Part 10 platform policy
+
+The primary release platform is Windows x64. Earlier Linux checkpoints are historical and the current Linux adapter remains experimental. For a Windows-only release, current Linux validation is not an independent release blocker. The Linux procedure above remains necessary before claiming validated Linux support. For repository checkouts without an archival MANIFEST.sha256, record the exact Git commit and compare the Git tree before and after testing; the archive manifest commands apply to the separately retained validation ZIPs. Consult [release readiness](release-readiness.md) for current Windows gates.

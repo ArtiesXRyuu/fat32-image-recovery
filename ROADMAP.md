@@ -1,6 +1,6 @@
 # FAT32 Image Recovery roadmap
 
-**Target** v1.0.0 on Windows and Linux. The binding implementation sequence is the ten-part plan below. Each part ends with recorded acceptance evidence and a stop for the next authorization. The earlier Stage 03–07 plan is retained for historical context. [Detailed implementation plan](docs/implementation-roadmap.md#binding-ten-part-plan) · [Release requirements](docs/requirements.md#v100-requirements)
+**Current target** v1.0.0 on Windows x64; Linux x86-64 remains experimental. Historical cross-platform gates below describe the earlier plan. The binding implementation sequence is the ten-part plan below. Each part ends with recorded acceptance evidence and a stop for the next authorization. The earlier Stage 03–07 plan is retained for historical context. [Detailed implementation plan](docs/implementation-roadmap.md#binding-ten-part-plan) · [Release requirements](docs/requirements.md#v100-requirements)
 
 | Part | Objective | Exit evidence |
 |---|---|---|
@@ -66,3 +66,8 @@ Windows quality assurance and release gates are recorded in the [Part 09 report]
 ## Part 10 private source publication scope
 
 The authorized publication uses the Part 09 technical baseline. Final Part 10 acceptance remains open for current Linux runtime and secure publication evidence, remaining native platform exceptions, and a license decision. See the [release readiness record](docs/release-readiness.md) and [source provenance](docs/source-provenance.md).
+
+
+## Part 10 release-candidate scope (2026-12-02)
+
+The private main-branch publication of the Part 09 baseline is verified. The current Windows-first candidate is 1.0.0-rc.1; the stable v1.0.0 release remains gated by Windows CI, native security exception review, packaging verification, and an explicit license decision. Linux verification is required only for claims of verified Linux support or a cross-platform release. See [current release gate](docs/release-readiness.md) and [Part 10 report](docs/part-10-report.md). Historical records above are unchanged.

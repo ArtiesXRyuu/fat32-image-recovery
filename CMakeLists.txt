@@ -4,8 +4,8 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
     message(FATAL_ERROR "Use an out-of-source build. Configure with -B build or use a preset.")
 endif()
 
-project(FAT32ImageRecovery VERSION 0.1.0 LANGUAGES CXX)
-set(FAT32_RECOVERY_VERSION "${PROJECT_VERSION}-dev")
+project(FAT32ImageRecovery VERSION 1.0.0 LANGUAGES CXX)
+set(FAT32_RECOVERY_VERSION "${PROJECT_VERSION}-rc.1")
 
 add_library(fat32_recovery_cli STATIC src/cli/cli.cpp src/cli/info.cpp src/cli/directory_scan.cpp)
 target_include_directories(fat32_recovery_cli PUBLIC include)
