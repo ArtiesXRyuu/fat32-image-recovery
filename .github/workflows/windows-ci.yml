@@ -1,0 +1,98 @@
+name: Windows candidate validation
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Toolchain and configure
+        shell: pwsh
+        run: |
+          cmake --version
+          python --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationVersion
+          if (!$vs) { throw 'MSVC unavailable' }
+          Write-Host "Visual Studio $vs"
+          if ($vs.StartsWith('18.')) { $generator = 'Visual Studio 18 2026' }
+          elseif ($vs.StartsWith('17.')) { $generator = 'Visual Studio 17 2022' }
+          else { throw "Unqualified generator for $vs" }
+          cmake -S . -B build/ci-windows -G $generator -A x64 -DBUILD_TESTING=ON
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build and validate Debug and Release
+        shell: pwsh
+        run: |
+          foreach ($config in @('Debug','Release')) {
+            cmake --build build/ci-windows --config $config --parallel 2
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            ctest --test-dir build/ci-windows -C $config --output-on-failure --no-tests=error --output-junit "$PWD/build/ci-windows/$config.xml"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            [xml]$report = Get-Content "build/ci-windows/$config.xml" -Raw
+            $cases = @($report.SelectNodes('//testcase'))
+            if ($cases.Count -ne 47) { throw "Expected 47 cases, found $($cases.Count)" }
+            $allowed = @('unit.image_reader.links','recovery.native_links','integrity.links')
+            foreach ($case in $cases) {
+              if ($case.SelectSingleNode('skipped') -and $case.name -notin $allowed) { throw "Unexpected skip: $($case.name)" }
+            }
+            Write-Host "Native skips (if any) remain unverified."
+          }
+      - name: Assemble and check candidate archive
+        if: github.event_name != 'pull_request'
+        shell: pwsh
+        run: |
+          $exe = 'build/ci-windows/Release/fat32-recovery.exe'
+          $stage = 'build/candidate'
+          New-Item -ItemType Directory -Path $stage -Force | Out-Null
+          Copy-Item $exe "$stage/fat32-recovery.exe"
+          Copy-Item README.md, SECURITY.md, CHANGELOG.md, docs/user-guide.md, docs/release-readiness.md $stage
+          & "$stage/fat32-recovery.exe" --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsroot = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          $dumpbin = Get-ChildItem "$vsroot/VC/Tools/MSVC/*/bin/Hostx64/x64/dumpbin.exe" | Sort-Object FullName -Descending | Select-Object -First 1
+          if (!$dumpbin) { throw 'dumpbin unavailable' }
+          & $dumpbin.FullName /DEPENDENTS $exe | Set-Content "$stage/runtime-dependencies.txt"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $hash = (Get-FileHash "$stage/fat32-recovery.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  fat32-recovery.exe" | Set-Content "$stage/SHA256SUMS.txt" -Encoding ascii
+          $zip = 'build/fat32-image-recovery-1.0.0-rc.1-windows-x64.zip'
+          Compress-Archive -Path "$stage/*" -DestinationPath $zip
+          Expand-Archive $zip -DestinationPath build/extracted-candidate
+          $extracted = 'build/extracted-candidate/fat32-recovery.exe'
+          if ((Get-FileHash $extracted -Algorithm SHA256).Hash.ToLowerInvariant() -ne $hash) { throw 'Archive executable mismatch' }
+          & $extracted --help
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $extracted --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archiveHash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$archiveHash  fat32-image-recovery-1.0.0-rc.1-windows-x64.zip" | Set-Content build/SHA256SUMS.txt -Encoding ascii
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-test-evidence
+          path: |
+            build/ci-windows/*.xml
+            build/ci-windows/Testing/Temporary/*.log
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload private candidate artifact
+        if: success() && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-x64-candidate
+          path: |
+            build/fat32-image-recovery-1.0.0-rc.1-windows-x64.zip
+            build/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
