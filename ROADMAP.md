@@ -1,6 +1,6 @@
 # FAT32 Image Recovery roadmap
 
-**Current target** v1.0.0 on Windows x64; Linux x86-64 remains experimental. Historical cross-platform gates below describe the earlier plan. The binding implementation sequence is the ten-part plan below. Each part ends with recorded acceptance evidence and a stop for the next authorization. The earlier Stage 03–07 plan is retained for historical context. [Detailed implementation plan](docs/implementation-roadmap.md#binding-ten-part-plan) · [Release requirements](docs/requirements.md#v100-requirements)
+**Current target** v1.0.0 on Windows x64; Linux x86-64 remains experimental. Historical cross-platform gates below describe the earlier plan. The ten-part table records the original implementation plan. The dated entries below are historical checkpoints, not pending instructions for the current candidate. The earlier Stage 03–07 plan is retained for historical context. [Detailed implementation plan](docs/implementation-roadmap.md#binding-ten-part-plan) · [Release requirements](docs/requirements.md#v100-requirements)
 
 | Part | Objective | Exit evidence |
 |---|---|---|
@@ -15,7 +15,7 @@
 | 09 | Testing, Security & Performance Validation | Windows and Linux runs, regression, boundary, fuzz and benchmark evidence on synthetic fixtures. |
 | 10 | Documentation, GitHub & Final Release | Reproducible instructions, CI, source-rights review and separately authorized private v1.0.0 release. |
 
-The Part 01.1 entries below record earlier readiness findings. Current acceptance is documented in [Part 02 delivery status](#part-02-delivery-status).
+The Part 01.1 entries below record earlier readiness findings. For current acceptance, consult the [release readiness record](docs/release-readiness.md).
 
 ## Part 01.1 readiness status
 

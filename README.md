@@ -2,7 +2,7 @@
 
 A Windows-first C++17 command-line application for read-only FAT32 volume-image analysis, conservative deleted-file recovery, baseline JPEG/PNG file carving, SHA-256 integrity verification and structured JSON/text reporting.
 
-**Version target:** v1.0.0. **Current source candidate:** 1.0.0-rc.1. This is a release candidate, not a published stable release. The repository remains private. Windows x64 is the primary platform; Linux x86-64 is experimental and current runtime verification is pending.
+**Current source candidate:** 1.0.0-rc.1 (Windows x64). The [recorded Windows CI run](https://github.com/ArtiesXRyuu/fat32-image-recovery/actions/runs/46950795946) passed Debug and Release validation and candidate archive checks at commit `151bb95ff5d0991fc071f799a2c7e7e5403b83a8`. The repository remains private; no stable v1.0.0 release is implied. Linux x86-64 remains experimental.
 
 ## Features
 
@@ -91,7 +91,7 @@ Read-only regular images, no device access, and output to a trusted existing dir
 
 ## Provenance and license
 
-Independently reimplemented C++17 application following an incomplete university prototype. TestDisk and PhotoRec are research references, not bundled code. Original project sources are preserved separately. MIT approved by the owner on 2026-12-02 for original material; third-party rights remain separate.
+Independently reimplemented C++17 application following an incomplete university prototype. TestDisk and PhotoRec are research references, not bundled code. Original project sources are preserved separately. The license scope below distinguishes original material from third-party rights.
 
 [Source provenance](docs/source-provenance.md) · [References](docs/references.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Part 10 report](docs/part-10-report.md)
 

@@ -6,7 +6,7 @@ Target: stable v1.0.0 on Windows x64. Candidate source version: 1.0.0-rc.1. The 
 |---|---|
 | Part 09 private source publication | Verified at b1ad478aa59eb8da9079b4d815d7fddd6d3cde00 |
 | Historical Windows Debug/Release/ASan | 44 PASS, 3 NOT RUN each; not fresh candidate results |
-| Candidate Windows CI and packaged executable | Pending actual execution |
+| Candidate Windows CI and packaged executable | PASS for recorded run [46950795946](https://github.com/ArtiesXRyuu/fat32-image-recovery/actions/runs/46950795946) at `151bb95ff5d0991fc071f799a2c7e7e5403b83a8`: Debug/Release validation and candidate archive checks passed. This is not a fresh run of subsequent documentation revisions. |
 | Native Windows symlink/junction/hard-link and cloud-only placeholders | Open; alternative tests are not live verification |
 | Application license | MIT approved 2026-12-02; third-party distribution rights remain separate |
 | Stable tag and GitHub Release | Not created |
