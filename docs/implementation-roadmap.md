@@ -1,5 +1,7 @@
 # Implementation roadmap
 
+> Historical planning record: the early modernization proposals and authorization gates below are retained for context. For the delivered Windows-first candidate and current instructions, use the [README](../README.md), [user guide](user-guide.md) and [release readiness record](release-readiness.md).
+
 Stage 02 found a partial historical prototype. Stages 03–07 below are proposals. Confirm an independently verified backup and authorize Stage 03 after choosing whether to supply the missing source or approve implementation of missing components. The FAT32 volume-image scope stays in effect throughout.
 
 ## Stage 03 — Source recovery and refactoring
