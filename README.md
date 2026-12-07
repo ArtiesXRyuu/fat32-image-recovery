@@ -2,7 +2,7 @@
 
 A Windows-first C++17 command-line application for read-only FAT32 volume-image analysis, conservative deleted-file recovery, baseline JPEG/PNG file carving, SHA-256 integrity verification and structured JSON/text reporting.
 
-**Current source candidate:** 1.0.0-rc.1 (Windows x64). The [recorded Windows CI run](https://github.com/ArtiesXRyuu/fat32-image-recovery/actions/runs/46950795946) passed Debug and Release validation and candidate archive checks at commit `151bb95ff5d0991fc071f799a2c7e7e5403b83a8`. The repository remains private; no stable v1.0.0 release is implied. Linux x86-64 remains experimental.
+**Current source candidate:** 1.0.0-rc.1 (Windows x64). The [recorded Windows CI run](https://github.com/ArtiesXRyuu/fat32-image-recovery/actions/runs/47731908100) passed Debug and Release validation and candidate archive checks at commit `386de53cfbeae45e39c20c99646af4616db5f046`. The source repository is public; no stable v1.0.0 release or distribution approval for excluded material is implied. Linux x86-64 remains experimental.
 
 ## Features
 
