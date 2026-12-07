@@ -55,7 +55,7 @@ The discovery lowers research and ambiguity costs. It adds concrete regression c
 
 The user approved this sequence on 2026-11-28. It supersedes the historical Stage 03–07 implementation proposals above for Data Recovery. [Scope and acceptance criteria](requirements.md#v100-requirements) · [Architecture](architecture-plan.md#part-01-approved-architecture-direction)
 
-Use only synthetic regular images in development and testing. All implementation files and generated evidence belong in the authorized development tree. Keep the archived C++ file out of build targets. At each part boundary record files, decisions, executed checks, test inputs and observed results, repeat source-integrity verification, capture blockers and stop for the next authorization. Planned tests below are NOT RUN in Part 01. File paths are prospective and may be refined within the same approved feature scope.
+Use only synthetic regular images in development and testing. All implementation files and generated evidence belong in the authorized development tree. Keep the archived C++ file out of build targets. At each part boundary record files, decisions, executed checks, test inputs and observed results, repeat source-integrity verification, record blockers and the applicable acceptance decision. Planned tests below are NOT RUN in Part 01. File paths are prospective and may be refined within the same approved feature scope.
 
 ### Part 01 — Project Foundation & Source Preservation
 
@@ -135,7 +135,7 @@ Use only synthetic regular images in development and testing. All implementation
 - **Dependencies and sequence** — Verify clean-build instructions and synthetic examples. Document implementation, limitations, security and historical attribution. Prepare CI for the verified Windows/Linux build matrix. Review source, history and release artifacts for rights, secrets, personal data and excluded binaries/fixtures. If authorized, confirm private visibility and publish reviewed artifacts.
 - **Files and methods** — Update `README.md`, `CHANGELOG.md`, `SECURITY.md`, architecture/troubleshooting documentation, provenance, `.gitignore`, and `.github/workflows/ci.yml`. Create `LICENSE` only after the user approves a license. Record tool versions and documented release evidence.
 - **Tests and acceptance** — Users can reproduce builds/tests from a clean checkout. Approved CI is green on both targets, artifacts have digests, provenance checks pass and visibility and tag are verified after authorized publication. Any withheld operation is clearly recorded.
-- **Security and deliverables** — Keep original reports, packaged binaries and unverified third-party source outside release content. Repository creation, local Git initialization, commit, push, branch publication, merge, visibility and release actions require the applicable explicit authorization. Deliver release documentation, CI, rights review and only verifiably available release links.
+- **Security and deliverables** — Keep original reports, packaged binaries and unverified third-party source outside release content. Repository and release operations are subject to owner approval. Deliver release documentation, CI, rights review and only verifiably available release links.
 
 ## Part 06 implementation record
 

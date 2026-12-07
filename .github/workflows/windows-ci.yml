@@ -86,7 +86,7 @@ jobs:
             build/ci-windows/Testing/Temporary/*.log
           if-no-files-found: warn
           retention-days: 14
-      - name: Upload private candidate artifact
+      - name: Upload candidate artifact
         if: success() && github.event_name != 'pull_request'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

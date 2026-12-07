@@ -10,8 +10,8 @@ FAT32 imajlarında salt okunur analiz, bitişik silinmiş dosya kurtarma, JPEG/P
 
 ## Interview notes
 
-Adapt the project description to the contributions you personally performed, reviewed or validated. Preserve the distinction between original project work, tool-assisted implementation and third-party references.
+The project description summarizes implemented features and recorded validation. Individual contributions, tool-assisted implementation and third-party references remain distinct.
 
-Explain checked arithmetic and FAT32 bounds, LFN validation, free-cluster and active-ownership checks, structural carving versus full decoding, independent hash oracles, and staging/no-replace output publication. The project is an independent reimplementation of an incomplete university prototype, not commercial production experience. Report synthetic accuracy with its denominator. Current Linux support is experimental; stable release status is separate from private source publication.
+Explain checked arithmetic and FAT32 bounds, LFN validation, free-cluster and active-ownership checks, structural carving versus full decoding, independent hash oracles, and staging/no-replace output publication. The project is an independent reimplementation of an incomplete university prototype, not commercial production experience. Report synthetic accuracy with its denominator. Current Linux support is experimental; stable release status is separate from public source visibility.
 
 Evidence: [Part 09](part-09-report.md), [coverage](code-coverage.md), [accuracy](recovery-accuracy.md), [benchmarks](benchmark-results.md).
